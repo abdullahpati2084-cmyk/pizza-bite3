@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Bite - Restaurant Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b35; --secondary: #f7c59f; --dark: #1a1a2e;
+            --darker: #16213e; --light: #e94560; --success: #00d9ff;
+            --warning: #ffd700; --danger: #ff4757;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+        }
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        .pizza-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            animation: float 20s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+        header {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--primary);
+            box-shadow: 0 4px 30px rgba(255, 107, 53, 0.3);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            .header-content { flex-direction: row; justify-content: space-between; align-items: center; }
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255, 107, 53, 0); }
+        }
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+        .tab-btn {
+            padding: 0.6rem 1rem;
+            border: none;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s;
+            font-weight: 500;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        .section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(233, 69, 96, 0.1));
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 0.75rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-change {
+            font-size: 0.75rem;
+            color: var(--success);
+            margin-top: 0.3rem;
+        }
+        .panel {
+            background: rgba(22, 33, 62, 0.8);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            margin-bottom: 1.5rem;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .panel h2 {
+            color: var(--primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+        }
+        .btn {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-success {
+            background: var(--success);
+            color: var(--dark);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 8px;
+            background: rgba(26, 26, 46, 0.8);
+            color: white;
+            font-size: 1rem;
+        }
+        .table-container {
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            background: rgba(255, 107, 53, 0.2);
+            padding: 0.8rem;
+            text-align: left;
+            color: var(--primary);
+            position: sticky;
+            top: 0;
+        }
+        td {
+            padding: 0.8rem;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+        }
+        .status {
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-good {
+            background: rgba(0, 217, 255, 0.2);
+            color: var(--success);
+        }
+        .status-low {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--danger);
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        @media (min-width: 768px) {
+            .menu-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        .menu-item {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(233, 69, 96, 0.1));
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .menu-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+        .menu-item.selected {
+            background: var(--primary);
+            transform: scale(1.02);
+        }
+        .menu-item h4 {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+        .menu-item.selected h4 { color: white; }
+        .price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+        .menu-item.selected .price { color: white; }
+        .cart {
+            background: rgba(26, 26, 46, 0.9);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 2px solid var(--primary);
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+            font-size: 0.9rem;
+        }
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: right;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 2px solid var(--primary);
+        }
+        .alert-banner {
+            background: linear-gradient(90deg, var(--danger), var(--light));
+            color: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .alert-banner.show { display: flex; }
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            transform: translateX(300px);
+            transition: transform 0.3s;
+            z-index: 1000;
+            font-size: 0.9rem;
+        }
+        .notification.show { transform: translateX(0); }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation" id="bgAnimation"></div>
+    
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🍕</div>
+                <div>
+                    <h1>Pizza Bite</h1>
+                    <small style="color: var(--secondary); font-size: 0.8rem;">Kitchen & Sales Management</small>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" onclick="showSection('dashboard')">📊 Dashboard</button>
+                <button class="tab-btn" onclick="showSection('inventory')">📦 Inventory</button>
+                <button class="tab-btn" onclick="showSection('sales')">💰 Sales</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="notification" id="notification">Action completed!</div>
+
+    <div class="container">
+        <section id="dashboard" class="section active">
+            <div class="alert-banner" id="lowStockAlert">
+                <span>⚠️</span>
+                <div>
+                    <strong>Low Stock!</strong>
+                    <span id="alertMessage">Check inventory</span>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Today's Sales</h3>
+                    <div class="stat-value" id="todaySales">₹0</div>
+                    <div class="stat-change">↑ 12%</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Orders</h3>
+                    <div class="stat-value" id="totalOrders">0</div>
+                    <div class="stat-change">↑ 5%</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Inventory</h3>
+                    <div class="stat-value" id="inventoryCount">0</div>
+                    <div class="stat-change">Active</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Low Stock</h3>
+                    <div class="stat-value" id="lowStockCount" style="color: var(--danger);">0</div>
+                    <div class="stat-change" style="color: var(--danger);">Alert</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>🔥 Quick Order</h2>
+                    <button class="btn btn-primary" onclick="processQuickOrder()">Place Order</button>
+                </div>
+                <div class="menu-grid" id="menuGrid"></div>
+                <div class="cart" id="orderCart">
+                    <div style="text-align: center; color: var(--secondary); padding: 1rem;">
+                        Select items to start order
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="inventory" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>📦 Add Item</h2>
+                </div>
+                <form id="inventoryForm" onsubmit="addInventoryItem(event)">
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" class="form-control" id="itemName" required placeholder="e.g., Cheese">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select class="form-control" id="itemCategory">
+                            <option>Dairy</option>
+                            <option>Vegetables</option>
+                            <option>Meat</option>
+                            <option>Sauce</option>
+                            <option>Bakery</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem;">
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" class="form-control" id="itemQuantity" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Unit</label>
+                            <select class="form-control" id="itemUnit">
+                                <option>kg</option>
+                                <option>liters</option>
+                                <option>pcs</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Min Stock Alert</label>
+                        <input type="number" class="form-control" id="minStock" required placeholder="Low stock warning level">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Add Item</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>📋 Current Stock</h2>
+                    <input type="text" class="form-control" placeholder="Search..." style="width: 120px;" onkeyup="searchInventory(this.value)">
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="sales" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>💰 New Order</h2>
+                    <button class="btn btn-success" onclick="generateBill()">🧾 Bill</button>
+                </div>
+                <div class="menu-grid" id="salesMenuGrid"></div>
+                <div class="cart">
+                    <h3 style="margin-bottom: 0.8rem; color: var(--primary); font-size: 1rem;">Current Order</h3>
+                    <div id="salesCartItems">
+                        <div style="text-align: center; color: var(--secondary); padding: 1rem;">No items</div>
+                    </div>
+                    <div class="cart-total">
+                        Total: ₹<span id="salesTotal">0</span>
+                    </div>
+                    <div style="margin-top: 0.8rem;">
+                        <label style="color: var(--secondary); font-size: 0.8rem;">Payment</label>
+                        <select class="form-control" id="paymentMethod" style="margin-top: 0.3rem;">
+                            <option>Cash</option>
+                            <option>Card</option>
+                            <option>UPI</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>🧾 Recent Orders</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Time</th>
+                                <th>Total</th>
+                                <th>Pay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let inventory = JSON.parse(localStorage.getItem('pizzaBite_inventory')) || [
+            { id: 1, name: 'Mozzarella', category: 'Dairy', quantity: 15, unit: 'kg', minStock: 5 },
+            { id: 2, name: 'Pizza Sauce', category: 'Sauce', quantity: 8, unit: 'liters', minStock: 3 },
+            { id: 3, name: 'Pepperoni', category: 'Meat', quantity: 4, unit: 'kg', minStock: 2 },
+            { id: 4, name: 'Mushrooms', category: 'Vegetables', quantity: 12, unit: 'kg', minStock: 5 },
+            { id: 5, name: 'Pizza Base', category: 'Bakery', quantity: 50, unit: 'pcs', minStock: 20 }
+        ];
+
+        let menuItems = [
+            { id: 1, name: 'Margherita', price: 199 },
+            { id: 2, name: 'Pepperoni', price: 299 },
+            { id: 3, name: 'Farm Fresh', price: 249 },
+            { id: 4, name: 'BBQ Chicken', price: 349 },
+            { id: 5, name: 'Veggie', price: 279 },
+            { id: 6, name: 'Paneer', price: 299 }
+        ];
+
+        let orders = JSON.parse(localStorage.getItem('pizzaBite_orders')) || [];
+        let currentOrder = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            createBackgroundIcons();
+            loadMenu();
+            updateInventoryTable();
+            updateOrdersTable();
+            updateDashboard();
+            checkLowStock();
+        });
+
+        function createBackgroundIcons() {
+            const bg = document.getElementById('bgAnimation');
+            const icons = ['🍕', '🍅', '🧀', '🌿', '🍄'];
+            for (let i = 0; i < 10; i++) {
+                const icon = document.createElement('div');
+                icon.className = 'pizza-icon';
+                icon.textContent = icons[Math.floor(Math.random() * icons.length)];
+                icon.style.left = Math.random() * 100 + '%';
+                icon.style.top = Math.random() * 100 + '%';
+                icon.style.animationDelay = Math.random() * 20 + 's';
+                bg.appendChild(icon);
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            if (sectionId === 'dashboard') updateDashboard();
+        }
+
+        function addInventoryItem(e) {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                name: document.getElementById('itemName').value,
+                category: document.getElementById('itemCategory').value,
+                quantity: parseInt(document.getElementById('itemQuantity').value),
+                unit: document.getElementById('itemUnit').value,
+                minStock: parseInt(document.getElementById('minStock').value)
+            };
+            inventory.push(newItem);
+            saveInventory();
+            updateInventoryTable();
+            updateDashboard();
+            checkLowStock();
+            document.getElementById('inventoryForm').reset();
+            showNotification('Item added!');
+        }
+
+        function updateInventoryTable() {
+            const tbody = document.getElementById('inventoryTable');
+            tbody.innerHTML = '';
+            inventory.forEach(item => {
+                const isLow = item.quantity <= item.minStock;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${item.name}</strong><br><small style="color: var(--secondary);">${item.category}</small></td>
+                        <td>${item.quantity} ${item.unit}</td>
+                        <td><span class="status ${isLow ? 'status-low' : 'status-good'}">${isLow ? 'Low' : 'OK'}</span></td>
+                        <td>
+                            <button class="btn btn-success" onclick="updateStock(${item.id}, 1)" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">+</button>
+                            <button class="btn btn-danger" onclick="updateStock(${item.id}, -1)" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">-</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            document.getElementById('inventoryCount').textContent = inventory.length;
+        }
+
+        function updateStock(id, change) {
+            const item = inventory.find(i => i.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity < 0) item.quantity = 0;
+                saveInventory();
+                updateInventoryTable();
+                updateDashboard();
+                checkLowStock();
+            }
+        }
+
+        function searchInventory(query) {
+            const rows = document.querySelectorAll('#inventoryTable tr');
+            rows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        function checkLowStock() {
+            const lowItems = inventory.filter(i => i.quantity <= i.minStock);
+            const alert = document.getElementById('lowStockAlert');
+            if (lowItems.length > 0) {
+                alert.classList.add('show');
+                document.getElementById('alertMessage').textContent = `${lowItems.length} item(s) low`;
+                document.getElementById('lowStockCount').textContent = lowItems.length;
+            } else {
+                alert.classList.remove('show');
+                document.getElementById('lowStockCount').textContent = 0;
+            }
+        }
+
+        function loadMenu() {
+            ['menuGrid', 'salesMenuGrid'].forEach(gridId => {
+                const grid = document.getElementById(gridId);
+                grid.innerHTML = '';
+                menuItems.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'menu-item';
+                    div.onclick = () => addToOrder(item);
+                    div.innerHTML = `<h4>${item.name}</h4><div class="price">₹${item.price}</div>`;
+                    grid.appendChild(div);
+                });
+            });
+        }
+
+        function addToOrder(item) {
+            const existing = currentOrder.find(i => i.id === item.id);
+            if (existing) existing.qty++;
+            else currentOrder.push({ ...item, qty: 1 });
+            updateCart();
+            event.currentTarget.classList.add('selected');
+            setTimeout(() => event.currentTarget.classList.remove('selected'), 300);
+        }
+
+        function updateCart() {
+            const cartDiv = document.getElementById('salesCartItems');
+            const totalSpan = document.getElementById('salesTotal');
+            if (currentOrder.length === 0) {
+                cartDiv.innerHTML = '<div style="text-align: center; color: var(--secondary); padding: 1rem;">No items</div>';
+                totalSpan.textContent = '0';
+                updateDashboardCart();
+                return;
+            }
+            let html = '';
+            let total = 0;
+            currentOrder.forEach((item, index) => {
+                total += item.price * item.qty;
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9rem;">${item.name}</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">₹${item.price} x ${item.qty}</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="font-weight: 700;">₹${item.price * item.qty}</span>
+                            <button onclick="removeFromOrder(${index})" style="background: none; border: none; color: var(--danger); font-size: 1.2rem;">×</button>
+                        </div>
+                    </div>
+                `;
+            });
+            cartDiv.innerHTML = html;
+            totalSpan.textContent = total;
+            updateDashboardCart();
+        }
+
+        function removeFromOrder(index) {
+            currentOrder.splice(index, 1);
+            updateCart();
+        }
+
+        function generateBill() {
+            if (currentOrder.length === 0) {
+                showNotification('Add items first!');
+                return;
+            }
+            const total = currentOrder.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const order = {
+                id: 'ORD-' + Date.now().toString().slice(-6),
+                time: new Date().toLocaleTimeString(),
+                items: currentOrder.map(i => `${i.name}x${i.qty}`).join(', '),
+                total: total,
+                payment: document.getElementById('paymentMethod').value,
+                status: 'Done'
+            };
+            orders.unshift(order);
+            saveOrders();
+            updateOrdersTable();
+            updateDashboard();
+            showNotification(`Order ${order.id} saved! Total: ₹${total}`);
+            currentOrder = [];
+            updateCart();
+        }
+
+        function updateOrdersTable() {
+            const tbody = document.getElementById('ordersTable');
+            tbody.innerHTML = '';
+            orders.slice(0, 10).forEach(order => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${order.id}</strong></td>
+                        <td>${order.time}</td>
+                        <td>₹${order.total}</td>
+                        <td><span class="status status-good">${order.payment}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateDashboard() {
+            const today = new Date().toLocaleDateString();
+            const todayTotal = orders.filter(o => o.time.includes(today)).reduce((sum, o) => sum + o.total, 0);
+            document.getElementById('todaySales').textContent = '₹' + todayTotal;
+            document.getElementById('totalOrders').textContent = orders.length;
+        }
+
+        function updateDashboardCart() {
+            const cart = document.getElementById('orderCart');
+            if (currentOrder.length === 0) {
+                cart.innerHTML = '<div style="text-align: center; color: var(--secondary); padding: 1rem;">Select items to start order</div>';
+                return;
+            }
+            let html = '<h3 style="margin-bottom: 0.5rem; color: var(--primary); font-size: 0.9rem;">Current Selection</h3>';
+            let total = 0;
+            currentOrder.forEach(item => {
+                total += item.price * item.qty;
+                html += `<div class="cart-item" style="padding: 0.3rem; font-size: 0.85rem;"><span>${item.name} x${item.qty}</span><span>₹${item.price * item.qty}</span></div>`;
+            });
+            html += `<div style="margin-top: 0.5rem; text-align: right; font-weight: 700; color: var(--primary); font-size: 0.9rem;">Total: ₹${total}</div>`;
+            cart.innerHTML = html;
+        }
+
+        function processQuickOrder() {
+            if (currentOrder.length === 0) {
+                showNotification('Select items first!');
+                return;
+            }
+            generateBill();
+        }
+
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+
+        function saveInventory() {
+            localStorage.setItem('pizzaBite_inventory', JSON.stringify(inventory));
+        }
+
+        function saveOrders() {
+            localStorage.setItem('pizzaBite_orders', JSON.stringify(orders));
+        }
+    </script>
+</body>
+</html>
